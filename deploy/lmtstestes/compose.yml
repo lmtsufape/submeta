@@ -1,0 +1,75 @@
+# Deploy do Submeta no servidor de testes lmtstestes (sem SSH).
+#
+# Usado pelo workflow reutilizável lmtsufape/.github/.github/workflows/deploy-lmtstestes.yml,
+# que gera o .env ao lado deste arquivo a partir do secret DEPLOY_ENV_FILE do environment
+# "homologacao" e acrescenta IMAGE_TAG. As imagens são construídas no GitHub Actions (GHCR).
+#
+# Mantém o projeto, a rede e o volume do banco do deploy manual antigo (submeta,
+# submeta_postgres). Uploads e documentos ficam no volume submeta_storage.
+# Imagem base: serversideup/php (Nginx + PHP-FPM), ver Dockerfile na raiz.
+name: submeta
+
+services:
+  # Nginx + PHP-FPM no mesmo container. Fila síncrona (QUEUE_CONNECTION=sync) e sem tarefas
+  # agendadas: não há serviços de queue/schedule.
+  app:
+    image: ghcr.io/lmtsufape/submeta-app:${IMAGE_TAG:?IMAGE_TAG não definida}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Configuração da imagem serversideup/php (equivale ao php.ini/nginx.conf da antiga lmts/*)
+      PHP_UPLOAD_MAX_FILE_SIZE: 128M
+      PHP_POST_MAX_SIZE: 128M
+      PHP_MEMORY_LIMIT: 256M
+      PHP_OPCACHE_ENABLE: "1"
+      NGINX_CLIENT_MAX_BODY_SIZE: 128M
+      # E-mails vão para o Mailpit do servidor (têm precedência sobre o DEPLOY_ENV_FILE).
+      MAIL_MAILER: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+      MAIL_USERNAME: "null"
+      MAIL_PASSWORD: "null"
+      MAIL_ENCRYPTION: "null"
+    ports:
+      - "30093:8080"
+    volumes:
+      - storage:/var/www/html/storage
+    networks:
+      - default
+      - mailpit
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    # bookworm (glibc 2.36): mesma base do container que criou o banco. Trocar a base do Debian
+    # muda a versão de collation do glibc e exige REINDEX + ALTER DATABASE ... REFRESH COLLATION VERSION.
+    image: postgres:15-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:?Defina DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME:?Defina DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres:
+    name: submeta_postgres
+    external: true
+  storage:
+    name: submeta_storage
+    external: true
+
+networks:
+  default:
+    name: submeta
+    external: true
+  mailpit:
+    name: mailpit
+    external: true
