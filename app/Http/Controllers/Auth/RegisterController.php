@@ -61,10 +61,10 @@ class RegisterController extends Controller
         {
             return Validator::make($data, [
                 'name' => ['required', 'string', 'max:255'],
-                'email' => ['required', 'string', 'email', 'max:255', new UniqueEmail($data['email'])],
+                'email' => ['required', 'string', 'email:rfc,dns','regex:/^.+@.+\..+$/i', 'max:255', new UniqueEmail($data['email'])],
                 'password' => ['required', 'string', 'min:8', 'confirmed'],
                 'cpf' => ['required', 'cpf', 'unique:users'],
-                'rg' => ['required', 'unique:participantes'],
+                'rg' => ['required', 'string', 'min:7', 'max:14', 'regex:/^[0-9A-Za-z.\-\/]+$/', 'unique:participantes'],
                 'celular' => ['required', 'string', 'telefone'],
                 'instituicao' => ['required_if:instituicaoSelect,Outra', 'max:255'],
                 'instituicaoSelect' => ['required_without:instituicao'],
@@ -77,10 +77,10 @@ class RegisterController extends Controller
 
         return Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', new UniqueEmail($data['email'])],
+            'email' => ['required', 'string', 'email:rfc,dns','regex:/^.+@.+\..+$/i', 'max:255', new UniqueEmail($data['email'])],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'cpf' => ['required', 'cpf', 'unique:users'],
-            'rg' => ['required', 'unique:participantes'],
+            'rg' => ['required', 'string', 'min:7', 'max:14', 'regex:/^[0-9A-Za-z.\-\/]+$/', 'unique:participantes'],
             'celular' => ['required', 'string', 'telefone'],
             'instituicao' => ['required_if:instituicaoSelect,Outra', 'max:255'],
             'instituicaoSelect' => ['required_without:instituicao'],
