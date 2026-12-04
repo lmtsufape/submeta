@@ -106,7 +106,7 @@
     if(input.value.length > 2) {      
       for(var i = 0; i < editais.length; i++) {
         var nomeEvento = editais[i].children[0].children[0].textContent;
-        if(nomeEvento.substr(0).indexOf(input.value) >= 0) {
+        if(nomeEvento.toLowerCase().substr(0).indexOf(input.value.toLowerCase()) >= 0) {
           editais[i].style.display = "";
         } else {
           editais[i].style.display = "none";
