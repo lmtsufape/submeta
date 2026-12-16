@@ -382,16 +382,6 @@ Route::prefix('evento')->name('evento.')->group(function () {
     Route::post('/setFoto', 'EventoController@setFotoEvento')->name('setFotoEvento')->middleware('checkAdministrador');
 });
 
-//########## Rotas de administrador responsavel (Reitor ou pro-reitor)########
-Route::prefix('adminResp')->name('adminResp.')->group(function () {
-    Route::get('/index', 'AdministradorResponsavelController@index')->name('index');
-    Route::get('/editais', 'AdministradorResponsavelController@editais')->name('editais');
-    Route::get('/usuarios', 'AdministradorResponsavelController@usuarios')->name('usuarios');
-    Route::get('/atribuir', 'AdministradorResponsavelController@atribuirPermissao')->name('atribuir');
-    Route::post('/atribuir', 'AdministradorResponsavelController@atribuirPermissao')->name('atribuir');
-    Route::post('/verPermissao', 'AdministradorResponsavelController@verPermissao')->name('verPermissao');
-});
-
 //########### Rotas Coordenador ##################################
 Route::prefix('coordenador')->name('coordenador.')->group(function () {
     Route::get('/index', 'CoordenadorComissaoController@index')->name('index');

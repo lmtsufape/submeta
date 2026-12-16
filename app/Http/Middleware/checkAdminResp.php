@@ -21,7 +21,7 @@ class checkAdminResp
             Log::debug('checkAdminResp');
              return redirect('/');
           }
-          if(Auth::user()->tipo=='administradorResponsavel' || Auth::user()->tipo=='administrador'){
+          if(Auth::user()->tipo=='administrador'){
             return $next($request);
           }
           else{

@@ -94,9 +94,6 @@ class User extends Authenticatable implements MustVerifyEmail
     public function proponentes(){
         return $this->hasOne('App\Proponente');
     }
-    public function AdministradorResponsavel(){
-        return $this->hasOne('App\AdministradorResponsavel');
-    }
     public function participantes(){
         return $this->hasMany('App\Participante')->orderBy('id', 'asc');
     }

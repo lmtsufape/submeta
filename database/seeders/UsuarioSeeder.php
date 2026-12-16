@@ -135,22 +135,6 @@ class UsuarioSeeder extends Seeder
                 'instituicao'=> 'UFAPE',
             ],
 
-            // =====================
-            // ADMIN RESPONSÁVEL
-            // =====================
-            [
-                'id'         => 12,
-                'name'       => '[ADMIN_RESPONSAVEL]',
-                'email'      => 'adminresp@ufape.br',
-                'password'   => Hash::make('10203040'),
-                'tipo'       => 'administradorResponsavel',
-                'email_verified_at' => Carbon::now(),
-                'created_at' => now(),
-                'updated_at' => now(),
-                'cpf'        => '982.515.170-60',
-                'celular'    => '(81) 99999-0008',
-                'instituicao'=> 'UFAPE',
-            ],
         ]);
     }
 }

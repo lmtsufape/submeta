@@ -35,9 +35,6 @@ class HomeController extends Controller
             
             return view('administrador.editais')->with(['eventos' => $eventos]);
           }
-          else if (Auth::user()->AdministradorResponsavel != null) {
-            return view('administradorResponsavel.index');
-          }
           else if (Auth::user()->coordenadorComissao != null) {
             return view('coordenadorComissao.index');
           }

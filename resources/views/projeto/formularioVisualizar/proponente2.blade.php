@@ -118,7 +118,6 @@
 
           @if ($projeto->conflitosInteresse != null &&
             (Auth::user()->tipo == 'administrador' ||
-              Auth::user()->tipo == 'administradorResponsavel' ||
               Auth::user()->tipo == 'coordenador' ||
               Auth::user()->id == $projeto->proponente->user->id))
             <div class="col-md-12">

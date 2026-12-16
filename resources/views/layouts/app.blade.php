@@ -209,12 +209,6 @@
                                     </a>
 
                                 @endif
-                                @if(Auth::user()->AdministradorResponsavel != null)
-                                    <a class="dropdown-item" href="{{ route('adminResp.index') }}">
-                                        <img src="{{asset('img/icons/file-alt-regular-black.svg')}}" alt="">
-                                        {{ __('Perfil Pro-reitor') }}
-                                    </a>
-                                @endif
                                 @if(Auth::user()->coordenadorComissao != null)
                                     <a class="dropdown-item" href="{{ route('coordenador.index') }}">
                                         <img src="{{asset('img/icons/file-alt-regular-black.svg')}}" alt="">

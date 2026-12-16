@@ -8,7 +8,6 @@ use App\Services\UserService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\User;
-use App\AdministradorResponsavel;
 use App\Avaliador;
 use App\Proponente;
 use App\Participante;
@@ -110,7 +109,6 @@ class UserController extends Controller
         if ($user->participantes()->exists() && $user->participantes()->first()->curso_id)
             $cursoPart = Curso::find($user->participantes()->first()->curso_id);
 
-        $adminResp = AdministradorResponsavel::where('user_id', '=', $id)->first();
         $avaliador = Avaliador::where('user_id', '=', $id)->first();
         $proponente = Proponente::where('user_id', '=', $id)->first();
         $participante = $user->participantes()->first();
@@ -126,7 +124,6 @@ class UserController extends Controller
         return view($view)
             ->with([
                 'user' => $user,
-                'adminResp' => $adminResp,
                 'avaliador' => $avaliador,
                 'proponente' => $proponente,
                 'participante' => $participante,

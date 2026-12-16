@@ -69,7 +69,7 @@
                     <input readonly id="tipo" type="text" name="tipo" value="{{$user->tipo}}" class="form-control" autofocus/>
                     <!-- <select disabled name="tipo" id="tipo" onchange="mudar()" class="form-control">
                         @if(auth()->user()->tipo == 'administrador')
-                            <option @if($user->tipo =='administradorResponsavel' ) selected @endif value="administradorResponsavel">Administrador responsável</option>
+                            <option @if($user->tipo =='administrador' ) selected @endif value="administrador">Administrador</option>
                         @endif
                         <option @if($user->tipo =='coordenador' ) selected @endif value="coordenador">Coordenador</option>
                         <option @if($user->tipo =='avaliador' ) selected @endif value="avaliador">Avaliador</option>

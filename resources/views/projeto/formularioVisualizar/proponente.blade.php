@@ -52,7 +52,6 @@
 
           @if ($projeto->conflitosInteresse != null &&
             (Auth::user()->tipo == 'administrador' ||
-              Auth::user()->tipo == 'administradorResponsavel' ||
               Auth::user()->tipo == 'coordenador'))
             <div class="form-group col-md-6">
               <label for="conflitosInteresse">Conflitos de interesse: </label>

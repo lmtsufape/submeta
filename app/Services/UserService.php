@@ -1,7 +1,7 @@
 <?php
 namespace App\Services;
 
-use App\AdministradorResponsavel;
+use App\Administrador;
 use App\Avaliador;
 use App\Participante;
 use App\Proponente;
@@ -25,8 +25,8 @@ class UserService
     private function updateByType(User $user, array $data): void
     {
         switch ($user->tipo) {
-            case 'administradorResponsavel':
-                $this->updateAdministradorResponsavel($user, $data);
+            case 'administrador':
+                $this->updateAdministrador($user, $data);
                 break;
 
             case 'avaliador':
@@ -60,9 +60,9 @@ class UserService
         }
     }
 
-    private function updateAdministradorResponsavel(User $user, array $data): void
+    private function updateAdministrador(User $user, array $data): void
     {
-        $admin = AdministradorResponsavel::where('user_id', $user->id)->first();
+        $admin = Administrador::where('user_id', $user->id)->first();
 
         if (!$admin) throw new ModelNotFoundException('Admin não encontrado para o usuário com ID '. $user->id);
 
