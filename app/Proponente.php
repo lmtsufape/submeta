@@ -6,7 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Proponente extends Model
 {
-    protected $fillable = ['SIAPE', 'cargo','vinculo','titulacaoMaxima','anoTitulacao','areaFormacao','bolsistaProdutividade','nivel','linkLattes'];
+    protected $fillable = ['SIAPE', 'cargo', 'vinculo', 'titulacaoMaxima', 'anoTitulacao',
+                            'areaFormacao', 'bolsistaProdutividade', 'nivel', 'linkLattes', 'user_id'];
     
     public function user(){
         return $this->belongsTo('App\User');

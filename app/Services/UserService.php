@@ -16,9 +16,6 @@ class UserService
         DB::transaction(function () use ($user, $data) {
             $this->updateBaseUser($user, $data);
             $this->updateByType($user, $data);
-            $this->updatePassword($user, $data);
-
-            $user->save();
         });
     }
 
@@ -48,25 +45,15 @@ class UserService
     }
 
     private function updateBaseUser(User $user, array $data): void
-    {
-        $user->name = $data['name'];
-        $user->cpf = InputService::formatarCpf($data['cpf']);
-        $user->celular = InputService::formatarTelefone($data['celular']);
-
-        if (!empty($data['instituicao'])) {
-            $user->instituicao = $data['instituicao'];
-        } elseif (!empty($data['instituicaoSelect'])) {
-            $user->instituicao = $data['instituicaoSelect'];
-        }
+    {   
+        $user->update($data['user']);
     }
 
     private function updateAdministrador(User $user, array $data): void
     {
-        $admin = Administrador::where('user_id', $user->id)->first();
+        $admin = $user->administradors()->firstOrFail();
 
-        if (!$admin) throw new ModelNotFoundException('Admin não encontrado para o usuário com ID '. $user->id);
-
-        $admin->save();
+        $admin->update($data['administrador']);
     }
 
     private function updateAvaliador(User $user, array $data): void
@@ -99,27 +86,8 @@ class UserService
         if (!$proponente) throw new ModelNotFoundException('Proponente não encontrado para o usuário com ID '. $user->id);
 
 
-
-        $proponente->SIAPE = $data['SIAPE'] ?? $proponente->SIAPE;
-        $proponente->cargo = $data['cargo'] ?? $proponente->cargo;
-
-        if (($data['vinculo'] ?? null) !== 'Outro') {
-            $proponente->vinculo = $data['vinculo'] ?? $proponente->vinculo;
-        } else {
-            $proponente->vinculo = $data['outro'] ?? $proponente->vinculo;
-        }
-
-        $proponente->titulacaoMaxima = $data['titulacaoMaxima'] ?? $proponente->titulacaoMaxima;
-        $proponente->anoTitulacao = $data['anoTitulacao'] ?? $proponente->anoTitulacao;
-        $proponente->areaFormacao = $data['areaFormacao'] ?? $proponente->areaFormacao;
-        $proponente->bolsistaProdutividade = $data['bolsistaProdutividade'] ?? $proponente->bolsistaProdutividade;
-
-        if (($data['bolsistaProdutividade'] ?? null) === 'sim') {
-            $proponente->nivel = $data['nivel'] ?? $proponente->nivel;
-        }
-
-        $proponente->linkLattes = $data['linkLattes'] ?? $proponente->linkLattes;
-
+        $proponente->update($data['proponente'] ?? []);
+        
         if (!empty($data['curso'])) {
             $proponente->cursos()->sync($data['curso']);
         }
@@ -162,11 +130,5 @@ class UserService
             $endereco->save();
         }
 
-    }
-    private function updatePassword(User $user, array $data): void
-    {
-        if (!empty($data['nova_senha'])) {
-            $user->password = bcrypt($data['nova_senha']);
-        }
     }
 }

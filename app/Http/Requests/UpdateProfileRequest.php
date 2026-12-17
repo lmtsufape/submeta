@@ -2,10 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\User;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class UpdateProfileRequest extends FormRequest
@@ -17,7 +14,12 @@ class UpdateProfileRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $user = $this->user();
+
+        return $user !== null
+            && (!$this->has('administrador') || $user->administradors()->exists())
+            && (!$this->has('proponente') || $user->proponentes()->exists())
+            && (!$this->has('avaliador') || $user->avaliadors()->exists());
     }
 
     /**
@@ -25,101 +27,195 @@ class UpdateProfileRequest extends FormRequest
      *
      * @return array
      */
-    public function rules()
+    public function rules(): array
     {
         $user = $this->user();
 
-        //regras do user (att de senha inclusa)
-        $rules = [
-            'name' => ['required', 'string', 'max:255'],
-            'cpf' => ['required', 'cpf', Rule::unique('users')->ignore($user->id)],
-            'celular' => ['required', 'string', 'telefone'],
-            'instituicao' => ['required_if:instituicaoSelect,Outra', 'max:255'],
-            'instituicaoSelect' => ['required_without:instituicao'],
-            'alterarSenhaCheckBox' => ['nullable'],
-            'senha_atual' => [
-                'required_with:nova_senha',
-                function ($attr, $value, $fail) {
-                    if ($this->alterarSenhaCheckBox && !Hash::check($value, $this->user()->password)) {
-                        $fail('Senha atual não corresponde');
-                    }
-                }
-            ],
-            'confirmar_senha' => [
-                'required_if:alterarSenhaCheckBox,on',
+        $requires = $this->has('proponente') && (
+            $this->input('proponente.cargo') !== 'Estudante'
+            || $this->input('proponente.vinculo') === 'Pós-doutorando'
+        );
+
+        return [
+            // Dados pessoais
+            'user' => [
+                'required',
+                'array:name,cpf,celular,instituicao',
             ],
 
-            'nova_senha' => [
-                'required_if:alterarSenhaCheckBox,on',
-                'min:8',
-                'same:confirmar_senha',
+            'user.name' => ['required', 'string', 'max:255'],
+
+            'user.cpf' => [
+                'required',
+                'cpf',
+                Rule::unique('users', 'cpf')->ignore($user->id),
+            ],
+
+            'user.celular' => ['required', 'string', 'telefone'],
+
+            // Instituição
+            'instituicaoSelect' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::in(['UFAPE', 'Outra', $user->instituicao]),
+            ],
+
+            'user.instituicao' => [
+                'exclude_unless:instituicaoSelect,Outra',
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            // Administrador
+            'administrador' => [
+                'sometimes',
+                'required',
+                'array:matricula',
+            ],
+            'administrador.matricula' => [
+                'required_with:administrador',
+                'string',
+                'max:255',
+            ],
+
+            // Proponente
+            'proponente' => [
+                'sometimes',
+                'required',
+                'array:cargo,vinculo,titulacaoMaxima,anoTitulacao,areaFormacao,bolsistaProdutividade,nivel,linkLattes,SIAPE',
+            ],
+
+            'proponente.cargo' => [
+                'required_with:proponente',
+                Rule::in(['Professor', 'Técnico', 'Estudante', 'Outro']),
+            ],
+
+            'proponente.vinculo' => [
+                'required_with:proponente',
+                'string',
+                'max:255',
+            ],
+
+            'outro' => [
+                'exclude_unless:proponente.vinculo,Outro',
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'proponente.titulacaoMaxima' => [
+                'nullable',
+                Rule::requiredIf($requires),
+                'required_with:proponente.anoTitulacao,proponente.areaFormacao,proponente.bolsistaProdutividade',
+                Rule::in([
+                    'Doutorado',
+                    'Mestrado',
+                    'Especialização',
+                    'Graduação',
+                    'Técnico',
+                ]),
+            ],
+
+            'proponente.anoTitulacao' => [
+                'nullable',
+                Rule::requiredIf($requires),
+                'required_with:proponente.titulacaoMaxima,proponente.areaFormacao,proponente.bolsistaProdutividade,proponente.linkLattes',
+                'digits:4',
+            ],
+
+            'proponente.areaFormacao' => [
+                'nullable',
+                Rule::requiredIf($requires),
+                'required_with:proponente.titulacaoMaxima,proponente.anoTitulacao,proponente.bolsistaProdutividade,proponente.linkLattes',
+                'string',
+                'max:255',
+            ],
+
+            'proponente.bolsistaProdutividade' => [
+                'nullable',
+                Rule::requiredIf($requires),
+                'required_with:proponente.titulacaoMaxima,proponente.anoTitulacao,proponente.areaFormacao,proponente.linkLattes',
+                'in:sim,nao',
+            ],
+
+            'proponente.nivel' => [
+                'exclude_unless:proponente.bolsistaProdutividade,sim',
+                'required',
+                'in:1A,1B,1C,1D,2',
+            ],
+
+            'proponente.linkLattes' => [
+                'nullable',
+                Rule::requiredIf($requires),
+                'required_with:proponente.titulacaoMaxima,proponente.anoTitulacao,proponente.areaFormacao,proponente.bolsistaProdutividade',
+                'link_lattes',
+            ],
+
+            'proponente.SIAPE' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'curso' => ['nullable', 'array'],
+
+            'curso.*' => [
+                'required',
+                'integer',
+                'distinct',
+                'exists:cursos,id',
+            ],
+
+            // Avaliador
+            'area' => ['nullable', 'array'],
+
+            'area.*' => [
+                'required',
+                'integer',
+                'distinct',
+                'exists:area_tematicas,id',
+            ],
+
+            'natureza' => ['nullable', 'array'],
+
+            'natureza.*' => [
+                'required',
+                'integer',
+                'distinct',
+                'exists:naturezas,id',
             ],
         ];
+    }
 
-        //auxiliar para pos-doutorando
-        $requires = $this->cargo !== 'Estudante' || ($this->cargo === 'Estudante' && $this->vinculo === 'Pós-doutorando');
+    public function attributes(): array
+    {
+        return [
+            'user.name' => 'nome completo',
+            'user.cpf' => 'CPF',
+            'user.celular' => 'celular',
+            'user.instituicao' => 'instituição',
+            'administrador.matricula' => 'matrícula',
+            'instituicaoSelect' => 'instituição de vínculo',
 
-        //regras do proponente
-        if ($user->tipo === 'proponente') {
-            $rules = array_merge($rules, [
-                'cargo' => ['required'],
-                'vinculo' => ['required'],
-                'outro' => ['required_if:vinculo,Outro'],
+            'proponente.cargo' => 'cargo',
+            'proponente.vinculo' => 'vínculo',
+            'proponente.titulacaoMaxima' => 'titulação máxima',
+            'proponente.anoTitulacao' => 'ano da titulação',
+            'proponente.areaFormacao' => 'área de formação',
+            'proponente.bolsistaProdutividade' => 'bolsista de produtividade',
+            'proponente.nivel' => 'nível de produtividade',
+            'proponente.linkLattes' => 'link do currículo Lattes',
+            'proponente.SIAPE' => 'SIAPE',
 
-
-                'titulacaoMaxima' => [
-                    'required_with:anoTitulacao,areaFormacao,bolsistaProdutividade',
-                    Rule::requiredIf($requires),
-                ],
-                'anoTitulacao' => [
-                    'required_with:titulacaoMaxima,areaFormacao,bolsistaProdutividade,linkLattes',
-                    Rule::requiredIf($requires),
-                ],
-                'areaFormacao' => [
-                    'required_with:titulacaoMaxima,anoTitulacao,bolsistaProdutividade,linkLattes',
-                    Rule::requiredIf($requires),
-                ],
-                'bolsistaProdutividade' => [
-                    'required_with:titulacaoMaxima,anoTitulacao,areaFormacao,linkLattes',
-                    Rule::requiredIf($requires),
-                ],
-
-                'nivel' => ['required_if:bolsistaProdutividade,sim'],
-
-                'linkLattes' => [
-                    'required_with:titulacaoMaxima,anoTitulacao,areaFormacao,bolsistaProdutividade',
-                    Rule::requiredIf($requires),
-                    'link_lattes',
-                ],
-            ]);
-        }
-
-        //regras do participante
-        if ($user->tipo === 'participante') {
-            $rules = array_merge($rules, [
-                'outroCursoEstudante' => ['required_if:cursoEstudante,Outro', 'max:255'],
-                'cursoEstudante' => ['required_without:outroCursoEstudante'],
-                'perfil' => ['required'],
-                'linkLattes' => ['required', 'url'],
-                //esses devem ser required?
-                'rg' => ['required', Rule::unique('participantes')->ignore($user->participantes->first()->id)],
-                'data_de_nascimento' => ['required', 'date'],
-                'cep' => ['required', 'string'],
-                'uf' => ['required', 'string', 'max:2'],
-                'cidade' => ['required', 'string'],
-                'rua' => ['required', 'string'],
-                'numero' => ['required', 'string'],
-                'bairro' => ['required', 'string'],
-                'complemento' => ['nullable', 'string'],
-            ]);
-        }
-        if ($user->tipo === 'avaliador') {
-            $rules = array_merge($rules, [
-                'area' => ['nullable','array'],
-                'natureza' => ['nullable','array'],
-            ]);
-        }
-
-        return $rules;
+            'outro' => 'outro vínculo',
+            'curso' => 'cursos',
+            'curso.*' => 'curso',
+            'area' => 'áreas temáticas',
+            'area.*' => 'área temática',
+            'natureza' => 'naturezas',
+            'natureza.*' => 'natureza',
+        ];
     }
 }
