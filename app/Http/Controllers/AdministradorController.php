@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Administrador;
-use App\AdministradorResponsavel;
 use App\Area;
 use App\AreaTematicaPibac;
 use App\Arquivo;
@@ -644,10 +643,11 @@ class AdministradorController extends Controller
         $user->save();
 
         switch ($request->tipo) {
-            case 'administradorResponsavel':
-                $adminResp = new AdministradorResponsavel();
-                $adminResp->user_id = $user->id;
-                $adminResp->save();
+            case 'administrador':
+                $admin = new Administrador();
+                $admin->matricula = $request->matricula;
+                $admin->user_id = $user->id;
+                $admin->save();
                 break;
             case 'coordenador':
                 $coordenador = new CoordenadorComissao();
@@ -699,14 +699,12 @@ class AdministradorController extends Controller
     {
         $user = User::find($id);
 
-        $adminResp = AdministradorResponsavel::where('user_id', '=', $id)->first();
         $avaliador = Avaliador::where('user_id', '=', $id)->first();
         $proponente = Proponente::where('user_id', '=', $id)->first();
         $participante = Participante::where('user_id', '=', $id)->first();
 
         return view('administrador.editar_user')->with([
             'user' => $user,
-            'adminResp' => $adminResp,
             'proponente' => $proponente,
             'participante' => $participante,
         ]);
@@ -775,10 +773,11 @@ class AdministradorController extends Controller
         // }
 
         switch ($request->tipo) {
-            case 'administradorResponsavel':
-                $adminResp = AdministradorResponsavel::where('user_id', '=', $id)->first();
-                $adminResp->user_id = $user->id;
-                $adminResp->update();
+            case 'administrador':
+                $admin = Administrador::where('user_id', '=', $id)->first();
+                $admin->matricula = $request->matricula;
+                $admin->user_id = $user->id;
+                $admin->update();
                 break;
             case 'coordenador':
                 $coordenador = CoordenadorComissao::where('user_id', '=', $id)->first();
@@ -841,14 +840,11 @@ class AdministradorController extends Controller
     public function destroy($id)
     {
         $user = User::find($id);
-        $adminResp = AdministradorResponsavel::where('user_id', '=', $id)->first();
         $avaliador = Avaliador::where('user_id', '=', $id)->first();
         $proponente = Proponente::where('user_id', '=', $id)->first();
         $participante = Participante::where('user_id', '=', $id)->first();
 
-        if (!(is_null($adminResp))) {
-            $adminResp->delete();
-        } elseif (!(is_null($avaliador))) {
+        if (!(is_null($avaliador))) {
             $avaliador->delete();
         } elseif (!(is_null($proponente))) {
             $proponente->delete();

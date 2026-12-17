@@ -5,7 +5,6 @@ namespace App\Policies;
 use App\User;
 use App\Evento;
 use App\CoordenadorComissao;
-use App\AdministradorResponsavel;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
 class EventoPolicy

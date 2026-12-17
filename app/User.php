@@ -21,8 +21,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $fillable = [
         'name', 'email', 'password', 'cpf', 'instituicao', 'celular',
-        'especProfissional', 'enderecoId',
-        'usuarioTemp', 'tipo', 'user_id'
+        'usuarioTemp', 'tipo', 'enderecoId'
     ];
 
     /**
@@ -93,9 +92,6 @@ class User extends Authenticatable implements MustVerifyEmail
     }
     public function proponentes(){
         return $this->hasOne('App\Proponente');
-    }
-    public function AdministradorResponsavel(){
-        return $this->hasOne('App\AdministradorResponsavel');
     }
     public function participantes(){
         return $this->hasMany('App\Participante')->orderBy('id', 'asc');

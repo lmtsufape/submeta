@@ -79,7 +79,7 @@
               </td>
             </tr>
           @else
-            @if ($user->tipo != "administrador" && $user->tipo != "administradorResponsavel") 
+            @if ($user->tipo != "administrador") 
             <tr>
               <td>
                 {{ $user->name }}

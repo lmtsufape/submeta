@@ -17,7 +17,6 @@ class DatabaseSeeder extends Seeder
 
         // ===== PAPÉIS ===== - passou
         $this->call(AdministradorSeeder::class);
-        $this->call(AdministradorResponsavelSeeder::class);
         $this->call(ProponenteSeeder::class);
 
         // ===== ESTRUTURA ACADÊMICA ===== - todo: rever

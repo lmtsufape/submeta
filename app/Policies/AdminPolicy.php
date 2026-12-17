@@ -22,8 +22,4 @@ class AdminPolicy
     public function isAdministrador(User $user) {
         return $user->tipo === "administrador";
     }
-
-    public function isAdminResp(User $user) {
-        return $user->tipo === "administradorResponsavel";
-    }
 }

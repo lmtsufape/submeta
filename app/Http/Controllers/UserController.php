@@ -8,7 +8,6 @@ use App\Services\UserService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\User;
-use App\AdministradorResponsavel;
 use App\Avaliador;
 use App\Proponente;
 use App\Participante;
@@ -19,6 +18,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 use App\Curso;
 use App\AreaTematica;
+use App\Http\Requests\UpdatePasswordRequest;
 
 class UserController extends Controller
 {
@@ -46,7 +46,7 @@ class UserController extends Controller
 
     function perfil()
     {
-        $user = Auth::user();
+        $user = User::with(['admintradors', 'participantes', 'avaliadors', 'proponentes', 'endereco'])->find(Auth::user()->id);
         $cursoPart = null;
         if ($user->participantes()->exists() && $user->participantes()->first()->curso_id)
             $cursoPart = Curso::find($user->participantes()->first()->curso_id);
@@ -74,6 +74,15 @@ class UserController extends Controller
 
         return redirect(route('user.perfil'))->with(['mensagem' => 'Dados atualizados com sucesso.']);
     }
+
+    public function updatePassword(UpdatePasswordRequest $request) {
+        $request->user()->update([
+            'password' => bcrypt( $request->validated()['nova_senha']),
+        ]);
+     
+        return back()->with('mensagem', 'Senha alterada com sucesso!');
+    }
+
 
 
     public function meusTrabalhos()
@@ -110,7 +119,6 @@ class UserController extends Controller
         if ($user->participantes()->exists() && $user->participantes()->first()->curso_id)
             $cursoPart = Curso::find($user->participantes()->first()->curso_id);
 
-        $adminResp = AdministradorResponsavel::where('user_id', '=', $id)->first();
         $avaliador = Avaliador::where('user_id', '=', $id)->first();
         $proponente = Proponente::where('user_id', '=', $id)->first();
         $participante = $user->participantes()->first();
@@ -126,7 +134,6 @@ class UserController extends Controller
         return view($view)
             ->with([
                 'user' => $user,
-                'adminResp' => $adminResp,
                 'avaliador' => $avaliador,
                 'proponente' => $proponente,
                 'participante' => $participante,

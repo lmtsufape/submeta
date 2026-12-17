@@ -66,7 +66,7 @@
                 <label for="tipo" class="col-form-label">{{ __('Tipo*') }}</label>
                 <select name="tipo" id="tipo" onchange="mudar(); avaliadorCheck();" class="form-control">
                     @if(auth()->user()->tipo == 'administrador')
-                        <option @if ( old('tipo') == "administradorResponsavel" ) required @endif value="administradorResponsavel">Administrador responsável</option>
+                        <option @if ( old('tipo') == "administrador" ) required @endif value="administrador">Administrador</option>
                     @endif
                     <option @if ( old('tipo') == "coordenador" ) required @endif value="coordenador">Coordenador</option>
                     <option @if ( old('tipo') == "avaliador" ) required @endif value="avaliador">Avaliador</option>

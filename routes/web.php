@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\UserController;
 use App\Notifications\SubmissaoNotification;
 use App\Trabalho;
 use Illuminate\Support\Facades\Auth;
@@ -37,6 +38,7 @@ Auth::routes(['verify' => true]);
 Route::post('/perfil-usuario', 'UserController@editarPerfil')->name('perfil.edit')->middleware(['auth', 'verified']);
 
 Route::group(['middleware' => ['isTemp', 'auth', 'verified']], function () {
+    Route::patch('/perfil/senha', [UserController::class, 'updatePassword'])->name('perfil.password.update');
     //######### Proponente  ########################################
     Route::get('/proponente/index', 'ProponenteController@index')->name('proponente.index');
     Route::get('/proponente/cadastro', 'ProponenteController@create')->name('proponente.create');
@@ -380,16 +382,6 @@ Route::prefix('evento')->name('evento.')->group(function () {
     Route::post('/editar/{id}', 'EventoController@update')->name('update')->middleware('checkRoles:coordenador,administrador');
     Route::post('/setResumo', 'EventoController@setResumo')->name('setResumo')->middleware('checkAdministrador');
     Route::post('/setFoto', 'EventoController@setFotoEvento')->name('setFotoEvento')->middleware('checkAdministrador');
-});
-
-//########## Rotas de administrador responsavel (Reitor ou pro-reitor)########
-Route::prefix('adminResp')->name('adminResp.')->group(function () {
-    Route::get('/index', 'AdministradorResponsavelController@index')->name('index');
-    Route::get('/editais', 'AdministradorResponsavelController@editais')->name('editais');
-    Route::get('/usuarios', 'AdministradorResponsavelController@usuarios')->name('usuarios');
-    Route::get('/atribuir', 'AdministradorResponsavelController@atribuirPermissao')->name('atribuir');
-    Route::post('/atribuir', 'AdministradorResponsavelController@atribuirPermissao')->name('atribuir');
-    Route::post('/verPermissao', 'AdministradorResponsavelController@verPermissao')->name('verPermissao');
 });
 
 //########### Rotas Coordenador ##################################

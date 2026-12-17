@@ -77,7 +77,6 @@ class EventoController extends Controller
         $mytime = Carbon::now('America/Recife');
         $yesterday = Carbon::yesterday('America/Recife');
         $yesterday = $yesterday->toDateString();
-        //$admResponsavel = AdministradorResponsavel::with('user')->where('user_id', Auth()->user()->id)->first();
         $user_id = Auth()->user()->id;
         
         if(isset($request->modeloDocumento)){
