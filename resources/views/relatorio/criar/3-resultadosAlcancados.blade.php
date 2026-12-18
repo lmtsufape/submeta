@@ -187,7 +187,7 @@
                         <label for="produtos_extensao_gerados"
                                class="col-form-label">
                             <strong>{{ __('9) Produtos de extensão gerados de acordo com a Política de Extensão da UFAPE (em caso de dúvidas consulte a resolução de Extensão da UFAPE') }}</strong>
-                            <a href="http://ufape.edu.br/sites/default/files/resolucoes/CONSEPE_RESOLUCAO_n_006_2022.pdf"
+                            <a href="https://ufape.edu.br/sites/default/files/resolucoes/CONSEPE_RESOLUCAO_n_006_2022.pdf"
                                target="_blank">(Acesse aqui)</a>
                             <span style="color: red; font-weight:bold;">*</span>
                         </label>
